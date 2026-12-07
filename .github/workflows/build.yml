@@ -1,0 +1,25 @@
+name: Build SO
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - name: Setup NDK
+      uses: nttld/setup-ndk@v1
+      with:
+        ndk-version: r26d
+    - name: Build All SO Files
+      run: |
+        for file in *.cpp; do
+          if [ -f "$file" ]; then
+            filename=$(basename "$file" .cpp)
+            echo "Đang build: lib${filename}.so từ $file"
+            $ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android24-clang++ -shared -fPIC -O2 -o "lib${filename}.so" "$file" -llog -ldl
+          fi
+        done
+    - name: Upload SO
+      uses: actions/upload-artifact@v4
+      with:
+        name: All-SO-Files
+        path: "*.so"
